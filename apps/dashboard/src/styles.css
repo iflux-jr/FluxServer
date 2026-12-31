@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Lucida Console", ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-line: var(--border);
+  --color-muted: var(--secondary-text);
+  --color-surface: var(--surface);
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #fff;
+  --text: #191918;
+  --secondary-text: #62625c;
+  --border: #e4e1da;
+  --surface: #f5f4f1;
+  --disabled-button: #626261;
+  --gutter: max(1.25rem, 4vw);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #191918;
+  --text: #f6f5f2;
+  --secondary-text: #bdbbb3;
+  --border: #44433d;
+  --surface: #252522;
+  --disabled-button: #b6b5af;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--text);
+}
+
+.page-bar {
+  padding-inline: var(--gutter);
+}
+
+.flux-mark {
+  letter-spacing: -0.03em;
+}
+
+:root[data-theme="dark"] .flux-mark img {
+  filter: invert(1);
+}
+
+.theme-toggle {
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--surface);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.moon,
+.sun,
+.info-symbol {
+  border: 1.25px solid currentColor;
+  border-radius: 50%;
+}
+
+.moon {
+  width: 14px;
+  height: 14px;
+  position: relative;
+  mask: radial-gradient(circle at 80% 20%, transparent 5.5px, black 6px);
+}
+
+.moon::after {
+  content: "";
+  position: absolute;
+  inset: -3px -3px auto auto;
+  width: 12px;
+  height: 12px;
+  border: inherit;
+  border-radius: inherit;
+}
+
+.sun {
+  width: 10px;
+  height: 10px;
+  position: relative;
+}
+
+.sun::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  background: repeating-conic-gradient(
+    from -5deg,
+    currentColor 0 10deg,
+    transparent 10deg 45deg
+  );
+  mask: radial-gradient(
+    circle,
+    transparent 6px,
+    black 6.5px 8px,
+    transparent 8.5px
+  );
+}
+
+.preview-layout {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: 90rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4vw;
+  padding-block: 2rem;
+}
+
+.sign-in-title {
+  font-size: clamp(1.875rem, 4.5vw, 2.25rem);
+  line-height: 2.625rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.info-symbol {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.info-symbol::after {
+  content: "i";
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.preview-input,
+.preview-submit {
+  min-width: 0;
+  min-height: 46px;
+}
+
+.preview-input {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding-inline: 0.875rem;
+}
+
+.preview-input::placeholder {
+  color: var(--secondary-text);
+  opacity: 1;
+}
+
+.preview-submit {
+  background: var(--disabled-button);
+  color: var(--canvas);
+}
+
+.preview-input:disabled,
+.preview-submit:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.wave-panel {
+  height: clamp(26rem, 70svh, 42rem);
+  max-height: 55vw;
+  background: var(--surface);
+  border-radius: 1.125rem;
+  overflow: hidden;
+}
+
+.wave-panel::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--text);
+  mask: url("./assets/wave.png") center / 100% 100% no-repeat;
+}
+
+@media (max-width: 750px) {
+  .preview-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wave-panel {
+    display: none;
+  }
+}
