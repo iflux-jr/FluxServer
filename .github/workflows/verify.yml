@@ -1,0 +1,50 @@
+name: Verify FluxOS
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install locked dependencies
+        run: npm --prefix apps/dashboard ci
+      - name: Check frontend formatting, types and tests
+        run: |
+          npm --prefix apps/dashboard run format:check
+          npm --prefix apps/dashboard run typecheck
+          npm --prefix apps/dashboard test
+      - name: Verify Go formatting
+        run: |
+          unformatted=$(gofmt -l cmd internal)
+          if [[ -n "$unformatted" ]]; then
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Build the production UI and Linux executable
+        run: npm --prefix apps/dashboard run build:app
+      - name: Test and vet Go
+        run: |
+          go test -race ./...
+          go vet ./...
+      - name: Smoke-test the standalone executable
+        run: npm --prefix apps/dashboard run smoke
+      - name: Check the embedded preview in Chromium
+        working-directory: apps/dashboard
+        run: |
+          npx --no-install playwright install --only-shell chromium
+          npm run test:browser -- --project=chromium
